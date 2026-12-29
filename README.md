@@ -19,3 +19,7 @@ These are educational and exploratory projects, not production systems. The SQL 
 ## License and data
 
 See [LICENSE](LICENSE) and [LICENSE_SCOPE.md](LICENSE_SCOPE.md). Third-party data and tutorial-derived material retain their original terms. Do not assume they are covered by the repository's MIT license.
+
+## Engineering simulations
+
+Explore [four runnable, AI-assisted educational demos](engineering-simulations/) covering inspection XML, work-order readiness, radial geometry and cosmology, using independently created synthetic fixtures. All 38 automated tests passed in the development environment. Each project includes its limits and reproduction instructions.

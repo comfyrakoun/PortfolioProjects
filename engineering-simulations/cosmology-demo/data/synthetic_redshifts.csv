@@ -1,0 +1,10 @@
+label,redshift
+today,0
+low-redshift,0.01
+near-example,0.1
+intermediate-example,0.5
+half-scale-factor,1
+third-scale-factor,2
+early-example,5
+high-redshift-example,10
+educational-upper-bound,20

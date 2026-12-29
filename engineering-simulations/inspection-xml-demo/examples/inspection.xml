@@ -1,0 +1,7 @@
+<inspection>
+  <measurement id="SAMPLE-001" unit="mm" nominal="10.00" tolerance="0.10" actual="10.10"/>
+  <measurement id="SAMPLE-002" unit="mm" nominal="10.00" tolerance="0.10" actual="9.899"/>
+  <measurement id="SAMPLE-003" unit="in" nominal="1.250" tolerance="0.005" actual="1.245"/>
+  <measurement id="SAMPLE-004" unit="mm" nominal="0" tolerance="0" actual="0.0"/>
+  <measurement id="SAMPLE-005" unit="mm" nominal="5.00" tolerance="0.25" actual="5.251"/>
+</inspection>
