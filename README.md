@@ -1,0 +1,21 @@
+# Data and engineering portfolio
+
+This repository contains a collection of learning projects in data analysis, SQL, machine learning, and mathematical modeling. The projects reflect my interests in using quantitative methods to understand and improve complex systems.
+
+## Projects
+
+| Project | Focus | Files |
+| --- | --- | --- |
+| Nashville housing data cleaning | SQL Server queries for standardizing dates, filling missing address values, and splitting addresses | [SQL script](Data%20Cleaning%20Portfolio%20Project.sql), [workbook](Nashville%20Housing%20Data%20for%20Data%20Cleaning.xlsx) |
+| COVID data exploration | Exploratory SQL queries on historical case, death, and population data | [SQL scripts](Portfolio%20Project%20COVID%20Scripts) |
+| Pima diabetes exercises | Exploratory machine-learning notebooks | [Notebook](ML_PIMA_diabetes.ipynb), [related notebook](ML_PIM_diabetes.ipynb) |
+| MAGIC dataset exercises | Scientific-data and machine-learning notebooks | [Notebook](fcc_MAGIC.ipynb), [example notebook](fcc_MAGIC_example.ipynb) |
+| Positional number systems | Mathematical writing and LaTeX source | [Project](positional-number-systems-paper/) |
+
+## Reproducibility and scope
+
+These are educational and exploratory projects, not production systems. The SQL scripts expect their source tables and database configuration. The notebooks may require their original datasets and dependency versions. The code and notebook outputs have not been independently rerun as part of this documentation update; no benchmark or production-readiness claim is made. Run data-cleaning statements on a disposable copy, not on a live database. Health-related examples are historic learning exercises, not clinical guidance.
+
+## License and data
+
+See [LICENSE](LICENSE) and [LICENSE_SCOPE.md](LICENSE_SCOPE.md). Third-party data and tutorial-derived material retain their original terms. Do not assume they are covered by the repository's MIT license.
