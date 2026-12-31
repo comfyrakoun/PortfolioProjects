@@ -1,0 +1,70 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Racecar Learner • Creative Lab</title>
+<style>
+:root{color-scheme:dark;--ink:#f2f2e8;--muted:#a9bbce;--mint:#68e0c2;--gold:#ffce7d;--panel:#1b2a3b}
+*{box-sizing:border-box}body{margin:0;background:#101923;color:var(--ink);font:16px/1.5 system-ui,sans-serif}main{max-width:1080px;margin:auto;padding:26px 20px}h1{font-size:clamp(34px,5.5vw,64px);line-height:1.02;letter-spacing:-.06em;margin:9px 0}p{color:var(--muted);margin:3px 0}.eyebrow{font-size:12px;letter-spacing:.22em;color:var(--mint);text-transform:uppercase;font-weight:800}.status{color:var(--gold);font-size:13px;min-height:1.5em}button,select{padding:10px 14px;color:var(--ink);border:1px solid #43546c;border-radius:10px;background:#25384f;font:inherit;font-weight:700;cursor:pointer}button:hover:not(:disabled){border-color:var(--mint)}button:disabled{opacity:.5;cursor:not-allowed}button:focus-visible,select:focus-visible{outline:3px solid #ffce7d;outline-offset:2px}.primary{background:var(--mint);color:#081e1b;border:0}.controls{display:flex;flex-wrap:wrap;gap:8px;margin:20px 0 10px;align-items:center}.board{background:#172837;padding:12px;border:1px solid #3a4e61;border-radius:20px}.viewport{overflow:hidden;position:relative}canvas{display:block;width:100%;height:auto;border-radius:12px;background:#10222c}.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:#c3d3e0;margin:8px 0}.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px}.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin-top:10px}.metric{background:var(--panel);border-radius:12px;padding:13px;border:1px solid #344b60}.metric small{font-size:12px;color:var(--muted);display:block}.metric strong{font-size:24px;color:var(--mint)}.explain{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0}.explain article{border:1px solid #3a4e61;border-radius:12px;padding:15px;background:#172433}.explain h2{margin:0;font-size:16px;color:var(--gold)}.explain p{font-size:13px}code{color:#b4f2de}.chart{font-size:12px;color:var(--muted)}a{color:var(--mint)}@media(max-width:620px){.grid{grid-template-columns:1fr 1fr}.explain{grid-template-columns:1fr}.metric strong{font-size:20px}}
+</style></head><body><main>
+<div class="eyebrow">Creative Lab / experiment 002</div><h1>Racecar Learner</h1><p>Train a tiny supervised model to steer a virtual racecar. Then test it on two unseen courses. The orange car never steers.</p>
+<div class="controls"><label for="track">Track</label><select id="track"><option value="simple">Simple curve</option><option value="complex">Complex S-curves</option></select><button id="train" class="primary">Train model</button><button id="run" disabled>Race!</button><button id="reset">Reset race</button><button id="switch">Change seed</button><span id="seedlabel" class="chart"></span></div>
+<div id="status" class="status" role="status" aria-live="polite">Train first to learn from simulated examples.</div>
+<section class="board"><div class="viewport"><canvas id="race" width="1000" height="460" role="img" aria-label="Top-down race track with model and baseline cars"></canvas></div>
+<div class="legend"><span><i class="dot" style="background:#68e0c2"></i>Learned controller</span><span><i class="dot" style="background:#ffc779"></i>Zero-steering baseline</span><span><i class="dot" style="background:#f0f3e7"></i>Centerline</span></div></section>
+<div class="grid"><div class="metric"><small>Held-out steering MAE</small><strong id="mae">—</strong></div><div class="metric"><small>Learned center error (RMSE)</small><strong id="error">—</strong></div><div class="metric"><small>Learned course coverage</small><strong id="coverage">—</strong></div><div class="metric"><small>Baseline course coverage</small><strong id="basecoverage">—</strong></div></div>
+<div class="explain"><article><h2>1. Make training data</h2><p>Generate 1,200 labeled synthetic states: offset from the lane center, slope error and centerline curvature. A transparent feedback law gives an acceleration target. Use a separate seeded 300-state test set.</p></article><article><h2>2. Train, don’t hard-code</h2><p>Gradient descent fits the weights of <code>a = w₀ + w₁·offset + w₂·slopeError + w₃·curvature</code> (inputs scaled). No labels are used while racing. <span id="weights"></span></p></article><article><h2>3. Test two tracks</h2><p>Fixed forward motion; the tiny model changes lateral slope and position using Euler integration. Compare with an identical car that never steers. The numerical tests also compare with the hand-coded teacher. A race ends if the car leaves the lane.</p></article><article><h2>4. Know the limits</h2><p>This is simplified supervised imitation learning, not reinforcement learning or a real-world self-driving controller. The toy teacher already knows the track. No camera, hardware, employer data or external services.</p></article></div>
+<p class="chart">Educational project, AI-assisted. Reproduce offline, measure failures, and improve the model yourself. <a href="../project-wheel/index.html">← Project Forge</a></p>
+</main>
+<script id="race-core">
+const Race=(()=>{
+ const length=160, lane=4.4, dx=.2;
+ const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+ function rng(seed){let t=seed>>>0;return ()=>{t=(Math.imul(1664525,t)+1013904223)>>>0;return t/4294967296}}
+ const tracks={
+  simple:{name:"Simple curve",terms:[[9,29,0]]},
+  complex:{name:"Complex curves",terms:[[9,23,0],[3.5,7.8,.8],[1.4,4.8,0.4]]}
+ };
+ function trackAt(track,x){
+  const terms=tracks[track]?.terms;if(!terms)throw new Error("Unknown track");
+  return terms.reduce((r,[a,b,phase])=>{const theta=x/b+phase;return {y:r.y+a*Math.sin(theta),slope:r.slope+a/b*Math.cos(theta),curvature:r.curvature-a/(b*b)*Math.sin(theta)}},{y:0,slope:0,curvature:0});
+ }
+ function features(e,s,k){return [1,e/5,s,k/.2]}
+ // The expert is deliberately simple: restoring correction + damping + curvature feed-forward.
+ function teacher(e,s,k){return k-.22*e-.75*s}
+ function dataset(seed,count){if(!Number.isInteger(count)||count<=0)throw new RangeError("count");let next=rng(seed);return Array.from({length:count},()=>{let e=(next()*2-1)*5,s=next()*2-1,k=(next()*2-1)*.2;return{xs:features(e,s,k),y:teacher(e,s,k)}})}
+ const dot=(a,b)=>a.reduce((s,x,i)=>s+x*b[i],0);
+ function train(seed=42,epochs=180){const samples=dataset(seed,1200);let w=[0,0,0,0];for(let n=0;n<epochs;n++){let g=[0,0,0,0];for(const x of samples){const err=dot(w,x.xs)-x.y;for(let k=0;k<4;k++)g[k]+=err*x.xs[k]}w=w.map((v,i)=>v-.18*g[i]/samples.length)}const val=dataset((seed^0x9e3779b9)>>>0,300);return {weights:w,mae:val.reduce((s,z)=>s+Math.abs(dot(w,z.xs)-z.y),0)/val.length}}
+ function initial(track){const t=trackAt(track,0);return{x:0,y:t.y+.9,slope:t.slope,done:false,failed:false,n:0,squared:0,trajectory:[]}}
+ function step(state,track,weights){
+  if(state.done)return state;
+  const t=trackAt(track,state.x);const a=weights===null?0:clamp(dot(weights,features(state.y-t.y,state.slope-t.slope,t.curvature)),-.65,.65);
+  const slope=clamp(state.slope+a*dx,-2,2),x=Math.min(length,state.x+dx),y=state.y+slope*(x-state.x);
+  const err=y-trackAt(track,x).y,failed=Math.abs(err)>lane,done=failed||x>=length-1e-8;
+  return {x,y,slope,done,failed,n:state.n+1,squared:state.squared+err*err,trajectory:state.trajectory.concat([[x,y]])};
+ }
+ function simulate(track,weights){let s=initial(track),n=0;while(!s.done&&n<Math.ceil(length/dx)+5){s=step(s,track,weights);n++}return {coverage:s.x/length,rmse:Math.sqrt(s.squared/Math.max(1,s.n)),failed:s.failed,steps:s.n}}
+ return {length,lane,dx,tracks,trackAt,features,teacher,dataset,train,initial,step,simulate};
+})();
+if(typeof module!=="undefined")module.exports=Race;
+</script>
+<script>
+let seed=42,model=null,track="simple",learner=Race.initial(track),baseline=Race.initial(track),running=false,timer=null;
+const C=document.querySelector("#race"),ctx=C.getContext("2d"),$=id=>document.getElementById(id),X=x=>45+x/160*910,Y=y=>230-y*12.5;
+function draw(){
+ ctx.fillStyle="#10232d";ctx.fillRect(0,0,C.width,C.height);
+ for(let x=0;x<1000;x+=40){ctx.strokeStyle="#1c3440";ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,460);ctx.stroke()}for(let y=0;y<460;y+=40){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(1000,y);ctx.stroke()}
+ function curve(offset,color,width,dash=[]){ctx.strokeStyle=color;ctx.lineWidth=width;ctx.setLineDash(dash);ctx.beginPath();for(let x=0;x<=160;x+=.5){const p=[X(x),Y(Race.trackAt(track,x).y+offset)];x?ctx.lineTo(...p):ctx.moveTo(...p)}ctx.stroke();ctx.setLineDash([])}
+ ctx.beginPath();for(let x=0;x<=160;x+=.5){const p=[X(x),Y(Race.trackAt(track,x).y+Race.lane)];x?ctx.lineTo(...p):ctx.moveTo(...p)}for(let x=160;x>=0;x-=.5)ctx.lineTo(X(x),Y(Race.trackAt(track,x).y-Race.lane));ctx.closePath();ctx.fillStyle="#394957";ctx.fill();
+ curve(Race.lane,"#8eaeac",2);curve(-Race.lane,"#8eaeac",2);curve(0,"#dce7e5",2,[8,12]);
+ for(const [s,color] of [[baseline,"#ffc779"],[learner,"#68e0c2"]]){
+  ctx.strokeStyle=color;ctx.lineWidth=2.5;ctx.beginPath();s.trajectory.forEach(([x,y],i)=>i?ctx.lineTo(X(x),Y(y)):ctx.moveTo(X(x),Y(y)));ctx.stroke();
+  ctx.save();ctx.translate(X(s.x),Y(s.y));ctx.rotate(Math.atan2(-s.slope*12.5,910/160));ctx.fillStyle=s.failed?"#f56d77":color;ctx.fillRect(-11,-7,22,14);ctx.fillStyle="#102333";ctx.fillRect(0,-5,6,10);ctx.restore();
+  if(s.failed){ctx.fillStyle="#ffd5d6";ctx.font="bold 14px system-ui";ctx.fillText("OFF TRACK",Math.min(900,Math.max(5,X(s.x)-33)),Math.min(440,Math.max(20,Y(s.y)-18)))}
+ }
+ ctx.fillStyle="#f0f4f1";ctx.font="bold 14px system-ui";ctx.fillText("START",24,24);ctx.fillText("FINISH",910,24);
+ $("error").textContent=learner.n?Math.sqrt(learner.squared/learner.n).toFixed(3):"—";$("coverage").textContent=learner.n?(100*learner.x/Race.length).toFixed(1)+"%":"—";$("basecoverage").textContent=baseline.n?(100*baseline.x/Race.length).toFixed(1)+"%":"—";
+}
+function stop(){running=false;if(timer!==null)clearInterval(timer);timer=null;$("run").textContent="Race!";}
+function reset(){stop();learner=Race.initial(track);baseline=Race.initial(track);$("status").textContent=model?"Ready to test the trained model.":"Train first to learn from simulated examples.";draw()}
+$("train").onclick=()=>{model=Race.train(seed);$("mae").textContent=model.mae.toFixed(5);$("weights").textContent="Fitted weights: ["+model.weights.map(w=>w.toFixed(3)).join(", ")+"]";$("run").disabled=false;reset();$("status").textContent="Training finished: 1,200 train + 300 held-out examples."};
+$("run").onclick=()=>{if(!model)return;if(running){stop();$("status").textContent="Race paused.";return}if(learner.done&&baseline.done)reset();running=true;$("run").textContent="Pause";$("status").textContent="Two cars, same initial state, different steering.";timer=setInterval(()=>{for(let i=0;i<5;i++){learner=Race.step(learner,track,model.weights);baseline=Race.step(baseline,track,null)}draw();if(learner.done&&baseline.done){stop();$("status").textContent="Finished: learned "+(learner.failed?"left the lane":"completed the course")+"; baseline "+(baseline.failed?"left the lane":"completed the course")+"."}},35)};
+$("reset").onclick=reset;$("track").onchange=()=>{track=$("track").value;reset()};$("switch").onclick=()=>{seed=(seed+1009)>>>0;model=null;$("seedlabel").textContent="Seed: "+seed;$("mae").textContent="—";$("weights").textContent="";$("run").disabled=true;reset()};
+$("seedlabel").textContent="Seed: "+seed;draw();
+</script></body></html>

@@ -27,3 +27,7 @@ Explore [four runnable, AI-assisted educational demos](engineering-simulations/)
 ## Beginner programming
 
 Start here: [Beginner Python lessons](beginner-programming/). Small runnable examples with expected output, common mistakes, and exercises.
+
+## Creative Lab
+
+Explore [Project Forge and Racecar Learner](creative-lab/): playful, AI-assisted browser experiments with original synthetic data, reproducible tests, and transparent limitations. Spin three 100-item wheels to generate challenges, then train and compare a tiny supervised racecar controller on two virtual courses.
