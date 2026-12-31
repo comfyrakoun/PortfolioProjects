@@ -41,6 +41,8 @@ Five deterministic training seeds, two fixed courses each, compare learned contr
 
 ## Extend it yourself
 
+- Try the [one-variable steering experiment](../../beginner-programming/README.md#2026-12-31-change-one-variable-measure-what-changes): keep the trained model, zero just the track-shape coefficient, and compare error on the same seed.
+
 - Add a third synthetic course and introduce sensor noise; keep it separate from training and tuning.
 - Try a simple PID controller, or train using reinforcement learning instead of the teacher; compare against the existing teacher fairly.
 - Change forward speed and derive a better physical bicycle model before claiming realistic racecar geometry.
