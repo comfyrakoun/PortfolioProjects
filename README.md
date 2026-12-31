@@ -23,3 +23,7 @@ See [LICENSE](LICENSE) and [LICENSE_SCOPE.md](LICENSE_SCOPE.md). Third-party dat
 ## Engineering simulations
 
 Explore [four runnable, AI-assisted educational demos](engineering-simulations/) covering inspection XML, work-order readiness, radial geometry and cosmology, using independently created synthetic fixtures. All 38 automated tests passed in the development environment. Each project includes its limits and reproduction instructions.
+
+## Beginner programming
+
+Start here: [Beginner Python lessons](beginner-programming/). Small runnable examples with expected output, common mistakes, and exercises.
