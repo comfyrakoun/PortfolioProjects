@@ -1,0 +1,6 @@
+archive.csv
+aggregate-check.csv
+refreshed_counts.csv
+__pycache__/
+*.mp4
+preview-*.png

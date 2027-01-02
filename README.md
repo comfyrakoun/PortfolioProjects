@@ -31,3 +31,7 @@ Start here: [Beginner Python lessons](beginner-programming/). Small runnable exa
 ## Creative Lab
 
 Explore [Project Forge and Racecar Learner](creative-lab/): playful, AI-assisted browser experiments with original synthetic data, reproducible tests, and transparent limitations. Spin three 100-item wheels to generate challenges, then train and compare a tiny supervised racecar controller on two virtual courses.
+
+## Data in Motion
+
+Explore [NASA exoplanet discovery counts](data-science/exoplanets/), a reproducible public-data analysis with an animated visualization, source attribution, validation tests, and caveats. These are AI-assisted educational projects, not production claims.
